@@ -2,7 +2,7 @@
 
 **Matias Muñoz** · Ingeniería en Desarrollo de Software · Duoc UC
 
-**Seguridad y calidad en el desarrollo de software (ISY2202)** · Experiencia 2 · Semana 5
+**Seguridad y calidad en el desarrollo de software (ISY2202)** · Experiencia 3 · Semana 8
 
 Nexo Gamer es un catálogo de eventos gamer con Spring Boot, Spring Security, Thymeleaf y MySQL. Esta versión incorpora publicación, carga de fotografías y videos, difusión, comentarios y valoraciones.
 
@@ -38,6 +38,24 @@ En **Publicar**, el organizador crea un evento y carga medios desde su ficha. Pu
 La portada, la búsqueda y el inicio de sesión son públicos. Las fichas, medios y funciones de participación requieren sesión web o JWT, según la ruta. `POST /api/login` devuelve un JWT con vigencia de 15 minutos. El permiso de organizador y la autoría se comprueban en las operaciones de gestión.
 
 ## Verificar y analizar
+
+La entrega de la semana 8 usa JaCoCo para medir por separado el Java de presentación MVC y el backend. Las pruebas de las vistas renderizan las plantillas Thymeleaf con MockMvc. La comprobación de base de datos utiliza MySQL 8.4 y las cuentas de demostración de los scripts. `/recetas` y `/eventos` abren la misma portada pública.
+
+Para reproducir la medición en Windows, usa Java 21, Maven, Python y Docker Desktop. Crea `.env` en la raíz con `CLAVE_BD`, `CLAVE_RAIZ` y una `CLAVE_JWT` aleatoria de al menos 32 bytes codificada en Base64. Carga los valores locales y levanta la base aislada:
+
+```powershell
+docker compose -p nexo-gamer-s8 -f compose.yaml -f compose.pruebas.yaml up -d --wait base-datos
+foreach ($linea in Get-Content .env) {
+    if ($linea -match '^([A-Z_]+)=(.+)$') {
+        [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process')
+    }
+}
+$env:URL_BD = 'jdbc:mysql://127.0.0.1:3307/eventos_gamer?connectionTimeZone=UTC'
+mvn clean verify
+python pruebas/verificar-cobertura.py
+```
+
+El HTML de JaCoCo queda en `target/site/jacoco/index.html` y el resultado de JUnit en `target/surefire-reports`. El verificador de cobertura exige al menos 90 % de líneas ejecutadas en cada capa.
 
 Con Docker Desktop y Node.js, después de iniciar la aplicación:
 

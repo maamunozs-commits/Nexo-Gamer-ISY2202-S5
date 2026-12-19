@@ -77,7 +77,7 @@ class ConfiguracionSeguridad {
                 .headers(this::protegerRespuestas)
                 .authorizeHttpRequests(rutas -> rutas
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/", "/eventos", "/eventos/buscar", "/eventos/acceso",
+                        .requestMatchers(HttpMethod.GET, "/", "/eventos", "/recetas", "/eventos/buscar", "/eventos/acceso",
                                 "/css/**", "/img/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/eventos/acceso").permitAll()
                         .requestMatchers(HttpMethod.GET, "/eventos/publicar").hasRole("ORGANIZADOR")

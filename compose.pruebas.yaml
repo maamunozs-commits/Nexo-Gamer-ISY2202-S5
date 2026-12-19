@@ -1,0 +1,4 @@
+services:
+  base-datos:
+    ports:
+      - "127.0.0.1:${PUERTO_BD_PRUEBAS:-3307}:3306"

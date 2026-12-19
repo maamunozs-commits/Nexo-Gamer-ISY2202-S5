@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-const origen = 'http://localhost:8090';
+const origen = process.env.NEXO_URL || 'http://localhost:8090';
 const credenciales = [
   ['jugador@nexogamer.test', 'NexoDemo!27A', 'JUGADOR'],
   ['invitado@nexogamer.test', 'NexoDemo!27B', 'JUGADOR'],
@@ -22,6 +22,9 @@ async function solicitar(ruta, { metodo = 'GET', token, datos, formulario } = {}
 }
 
 comprobar('Portada pública', 200, (await solicitar('/eventos')).status);
+const portadaEntrega = await solicitar('/recetas');
+comprobar('Portada pública en la ruta solicitada', 200, portadaEntrega.status);
+comprobar('La ruta solicitada presenta Nexo Gamer', true, (await portadaEntrega.text()).includes('Nexo Gamer'));
 comprobar('Búsqueda pública', 200, (await solicitar('/api/eventos')).status);
 comprobar('Detalle web privado', 302, (await solicitar('/eventos/1')).status);
 comprobar('API privada sin JWT', 401, (await solicitar('/api/eventos/1')).status);

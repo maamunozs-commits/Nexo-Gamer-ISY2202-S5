@@ -31,7 +31,7 @@ class ControladorPaginas {
         return "redirect:/eventos";
     }
 
-    @GetMapping("/eventos")
+    @GetMapping({"/eventos", "/recetas"})
     String inicio(Model modelo) {
         modelo.addAttribute("inicio", catalogo.inicio());
         return "inicio";
