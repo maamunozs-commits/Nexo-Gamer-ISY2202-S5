@@ -30,7 +30,15 @@ final class DatosComunidad {
             @Size(max = 255) String enlace,
             @NotBlank @Size(max = 120) String organizador,
             @NotBlank @Size(max = 400) String requisitos,
-            @NotBlank @Size(max = 400) String inscripcion) {
+            @NotBlank @Size(max = 400) String inscripcion,
+            @Size(max = 400) String servicios,
+            @Size(max = 400) String expositores) {
+        Publicacion(String nombre,String videojuego,String categoria,String pais,String ciudad,LocalDate fecha,
+                    LocalTime hora,String modalidad,String resumen,String descripcion,String ubicacion,String enlace,
+                    String organizador,String requisitos,String inscripcion) {
+            this(nombre,videojuego,categoria,pais,ciudad,fecha,hora,modalidad,resumen,descripcion,ubicacion,enlace,
+                 organizador,requisitos,inscripcion,"Consultar con la organización","Por confirmar");
+        }
     }
 
     record NuevoComentario(@NotBlank @Size(max = 600) String contenido) {

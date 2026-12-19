@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es-CL" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{componentes :: cabecera('Crear cuenta')}"></head>
+<body><header th:replace="~{componentes :: navegacion('cuenta')}"></header>
+<main class="ancho pagina" id="contenido">
+<h1>Crear cuenta</h1><p class="bajada">Participa como jugador, organizador o empresa.</p>
+<p class="aviso-comunidad aviso-error" role="alert" th:if="${aviso}" th:text="${aviso}"></p>
+<form class="formulario-comunidad" th:action="@{/eventos/registro}" method="post" th:object="${datos}">
+<div class="aviso-comunidad aviso-error" role="alert" th:if="${#fields.hasErrors('*')}">Revisa los datos ingresados.<ul><li th:each="error : ${#fields.detailedErrors()}" th:text="${error.message}">Error</li></ul></div><div class="campos-comunidad">
+<label>Nombre <input th:field="*{nombre}" maxlength="100" required></label>
+<label>Correo <input type="email" th:field="*{correo}" maxlength="160" required autocomplete="username"></label>
+<label>Contraseña <input type="password" name="clave" minlength="12" maxlength="64" required autocomplete="new-password"></label>
+<label>Confirmar contraseña <input type="password" name="confirmar" minlength="12" maxlength="64" required autocomplete="new-password"></label>
+<label>Tipo de cuenta <select th:field="*{rol}"><option value="JUGADOR">Jugador</option><option value="ORGANIZADOR">Organizador</option><option value="EMPRESA">Empresa</option></select></label>
+</div><p>Usa al menos 12 caracteres, letras, números y símbolos.</p>
+<button class="boton boton-principal" type="submit">Registrarme</button>
+</form>
+</main><footer th:replace="~{componentes :: pie}"></footer></body></html>

@@ -26,6 +26,9 @@
                th:attr="aria-current=${activa == 'publicar' ? 'page' : null}">Publicar</a>
             <a class="boton boton-secundario boton-pequeno" th:if="${autenticado != true}"
                th:href="@{/eventos/acceso}" th:attr="aria-current=${activa == 'acceso' ? 'page' : null}">Iniciar sesión</a>
+            <a class="enlace-nav" th:if="${autenticado == true}" th:href="@{/eventos/perfil}">Mi perfil</a>
+            <a class="enlace-nav" th:if="${empresa == true}" th:href="@{/eventos/empresa}">Mis marcas</a>
+            <a class="enlace-nav" th:if="${autenticado != true}" th:href="@{/eventos/registro}">Crear cuenta</a>
             <form th:if="${autenticado == true}" th:action="@{/eventos/salir}" method="post">
                 <button class="boton boton-secundario boton-pequeno" type="submit">Cerrar sesión</button>
             </form>

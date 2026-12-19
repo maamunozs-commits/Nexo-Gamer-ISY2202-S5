@@ -4,7 +4,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 
-PRESENTACION = {'ControladorPaginas', 'ControladorComunidadWeb', 'ModeloNavegacion'}
+PRESENTACION = {'ControladorPaginas', 'ControladorComunidadWeb', 'ModeloNavegacion', 'ControladorCuentasWeb'}
 
 
 def medir(informe):

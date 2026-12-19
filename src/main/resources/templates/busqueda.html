@@ -61,6 +61,9 @@
                th:href="@{/eventos/buscar(nombre=${filtros.nombre},videojuego=${filtros.videojuego},categoria=${filtros.categoria},pais=${filtros.pais},ciudad=${filtros.ciudad},fecha=${filtros.fecha},modalidad=${filtros.modalidad},pagina=${resultados.pagina + 1})}">Siguiente</a>
         </nav>
     </section>
+<section class="avisos" aria-label="Publicidad" th:if="${avisos != null}">
+        <aside class="aviso" th:each="aviso : ${avisos}"><p class="rotulo">Aviso comercial</p><h2 th:text="${aviso.marca}">Marca</h2><p th:text="${aviso.mensaje}">Mensaje</p></aside>
+    </section>
 </main>
 <footer th:replace="~{componentes :: pie}"></footer>
 </body>

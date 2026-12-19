@@ -30,6 +30,8 @@
             <label class="campo-ancho">Canal HTTPS de Twitch o YouTube<input type="url" th:field="*{enlace}" maxlength="255"></label>
             <label class="campo-ancho">Resumen<input th:field="*{resumen}" maxlength="255" required></label>
             <label class="campo-ancho">Descripción<textarea th:field="*{descripcion}" rows="4" maxlength="1000" required></textarea></label>
+            <label>Servicios disponibles (estacionamiento, locomoción, comida y alojamiento)<textarea th:field="*{servicios}" maxlength="400" rows="3"></textarea></label>
+            <label>Principales expositores<textarea th:field="*{expositores}" maxlength="400" rows="3"></textarea></label>
             <label>Requisitos<textarea th:field="*{requisitos}" rows="3" maxlength="400" required></textarea></label>
             <label>Inscripción<textarea th:field="*{inscripcion}" rows="3" maxlength="400" required></textarea></label>
         </div>

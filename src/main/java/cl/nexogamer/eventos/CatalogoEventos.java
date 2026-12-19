@@ -24,7 +24,7 @@ class CatalogoEventos {
     Inicio inicio() {
         return new Inicio(eventos.findTop3ByOrderByPublicadoEnDescIdDesc().stream().map(Evento::resumen).toList(),
                 eventos.findTop3ByOrderByPopularidadDescIdAsc().stream().map(Evento::resumen).toList(),
-                avisos.findAllByOrderByIdAsc().stream().map(Aviso::banner).toList());
+                avisos.findBySeccionOrderByIdAsc("INICIO").stream().map(Aviso::banner).toList());
     }
 
     Resultados buscar(FiltrosEventos filtros) {
@@ -34,6 +34,14 @@ class CatalogoEventos {
                 patron(filtros.modalidad()), pagina);
         return new Resultados(resultados.map(Evento::resumen).getContent(), resultados.getTotalElements(),
                 resultados.getNumber(), resultados.hasPrevious(), resultados.hasNext());
+    }
+
+    List<Banner> avisosCatalogo() {
+        return avisos.findBySeccionOrderByIdAsc("CATALOGO").stream().map(Aviso::banner).toList();
+    }
+
+    List<Banner> avisosEvento(long id) {
+        return avisos.findBySeccionAndEventoIdOrderByIdAsc("EVENTO", id).stream().map(Aviso::banner).toList();
     }
 
     Detalle detalle(long id) {
@@ -68,7 +76,12 @@ class CatalogoEventos {
     }
 
     public record Detalle(Resumen evento, LocalTime hora, String zonaHoraria, String descripcion, String ubicacion,
-                          String enlaceAcceso, String organizador, String requisitos, String inscripcion, String foto) {
+                          String enlaceAcceso, String organizador, String requisitos, String inscripcion, String foto,
+                          String servicios, String expositores) {
+        Detalle(Resumen evento, LocalTime hora, String zonaHoraria, String descripcion, String ubicacion,
+                String enlaceAcceso, String organizador, String requisitos, String inscripcion, String foto) {
+            this(evento,hora,zonaHoraria,descripcion,ubicacion,enlaceAcceso,organizador,requisitos,inscripcion,foto,null,null);
+        }
     }
 
     public record Banner(String marca, String mensaje) {

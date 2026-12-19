@@ -231,3 +231,5 @@ input::placeholder { color: #a5adbc; }
     .campo-ancho { grid-column: auto; }
     .fila-valoracion { justify-content: stretch; }
 }
+
+.avatar-perfil { object-fit: cover; border-radius: 50%; border: 2px solid #7adf9c; margin-bottom: 1rem; }

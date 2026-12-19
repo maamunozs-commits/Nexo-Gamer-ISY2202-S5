@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es-CL" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{componentes :: cabecera('Mi perfil')}"></head>
+<body><header th:replace="~{componentes :: navegacion('cuenta')}"></header>
+<main class="ancho pagina" id="contenido">
+<h1>Mi perfil</h1><p class="bajada">Personaliza tu nombre público, avatar y preferencias.</p>
+<p class="aviso-comunidad" th:if="${param.guardado}" role="status">Perfil actualizado.</p>
+<form class="formulario-comunidad" th:action="@{/eventos/perfil}" method="post" th:object="${datos}">
+<div class="aviso-comunidad aviso-error" role="alert" th:if="${#fields.hasErrors('*')}">Revisa los datos ingresados.<ul><li th:each="error : ${#fields.detailedErrors()}" th:text="${error.message}">Error</li></ul></div><img class="avatar-perfil" th:src="@{/img/{archivo}(archivo=${#lists.contains({'marca.svg','arena.jpg','consola.jpg','estacion.jpg'},datos.avatar) ? datos.avatar : 'marca.svg'})}" alt="Avatar actual" width="88" height="88">
+<div class="campos-comunidad">
+<label>Nombre <input th:field="*{nombre}" maxlength="100" required></label>
+<label>Nombre de usuario <input th:field="*{alias}" maxlength="60" required></label>
+<label>Juegos de interés <input th:field="*{juegos}" maxlength="255"></label>
+<label>Avatar <select th:field="*{avatar}"><option value="marca.svg">Nexo Gamer</option><option value="arena.jpg">Arena</option><option value="consola.jpg">Consola</option><option value="estacion.jpg">Estación gamer</option></select></label>
+<label><input type="checkbox" th:field="*{notificaciones}"> Deseo recibir notificaciones de eventos</label>
+</div><button class="boton boton-principal" type="submit">Guardar perfil</button></form>
+</main><footer th:replace="~{componentes :: pie}"></footer></body></html>

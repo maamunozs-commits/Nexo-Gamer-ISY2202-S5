@@ -33,7 +33,7 @@ final class EnlacesEventos {
     static URI canalSeguro(String enlace) {
         URI url = analizar(enlace);
         if (url == null || !"https".equalsIgnoreCase(url.getScheme())
-                || (url.getPort() != -1 && url.getPort() != 443)) {
+                || (url.getPort() != -1 && url.getPort() != 443) || url.getRawFragment() != null) {
             return null;
         }
         String anfitrion = url.getHost().toLowerCase(Locale.ROOT);
@@ -41,9 +41,9 @@ final class EnlacesEventos {
         String consulta = url.getRawQuery();
         boolean autorizado = switch (anfitrion) {
             case "www.twitch.tv", "twitch.tv" -> consulta == null && ruta.matches("/[A-Za-z0-9_]{1,32}/?");
-            case "youtu.be" -> ruta.matches("/[A-Za-z0-9_-]{6,32}/?");
+            case "youtu.be" -> consulta == null && ruta.matches("/[A-Za-z0-9_-]{6,32}/?");
             case "www.youtube.com", "youtube.com" ->
-                    ruta.matches("/live/[A-Za-z0-9_-]{6,32}/?")
+                    (consulta == null && ruta.matches("/live/[A-Za-z0-9_-]{6,32}/?"))
                             || ("/watch".equals(ruta) && consulta != null
                             && consulta.matches("v=[A-Za-z0-9_-]{6,32}"));
             default -> false;

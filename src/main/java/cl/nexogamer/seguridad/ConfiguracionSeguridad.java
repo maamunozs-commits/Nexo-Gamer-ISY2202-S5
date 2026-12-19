@@ -55,16 +55,17 @@ class ConfiguracionSeguridad {
                 .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(rutas -> rutas
                         .requestMatchers(HttpMethod.POST, "/api/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/renovar").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/eventos", "/api/eventos/inicio").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/eventos", "/api/eventos/{id}/medios",
                                 "/api/eventos/{id}/compartir").hasRole("ORGANIZADOR")
                         .requestMatchers(HttpMethod.GET, "/api/eventos/{id}", "/api/eventos/{id}/foto",
                                 "/api/eventos/{id}/participacion", "/api/eventos/{id}/medios/{medio}")
-                        .hasAnyRole("JUGADOR", "ORGANIZADOR")
+                        .hasAnyRole("JUGADOR", "ORGANIZADOR", "EMPRESA")
                         .requestMatchers(HttpMethod.POST, "/api/eventos/{id}/comentarios")
-                        .hasAnyRole("JUGADOR", "ORGANIZADOR")
+                        .hasAnyRole("JUGADOR", "ORGANIZADOR", "EMPRESA")
                         .requestMatchers(HttpMethod.PUT, "/api/eventos/{id}/valoracion")
-                        .hasAnyRole("JUGADOR", "ORGANIZADOR")
+                        .hasAnyRole("JUGADOR", "ORGANIZADOR", "EMPRESA")
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(servidor -> servidor.jwt(jwt -> jwt.jwtAuthenticationConverter(conversor)))
                 .build();
@@ -78,16 +79,18 @@ class ConfiguracionSeguridad {
                 .authorizeHttpRequests(rutas -> rutas
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/", "/eventos", "/recetas", "/eventos/buscar", "/eventos/acceso",
-                                "/css/**", "/img/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/eventos/acceso").permitAll()
+                                "/css/**", "/img/**", "/eventos/registro").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/eventos/acceso", "/eventos/registro").permitAll()
+                        .requestMatchers("/eventos/empresa", "/eventos/empresa/**").hasRole("EMPRESA")
+                        .requestMatchers("/eventos/perfil").hasAnyRole("JUGADOR","ORGANIZADOR","EMPRESA")
                         .requestMatchers(HttpMethod.GET, "/eventos/publicar").hasRole("ORGANIZADOR")
                         .requestMatchers(HttpMethod.POST, "/eventos/publicar", "/eventos/{id}/medios",
                                 "/eventos/{id}/compartir").hasRole("ORGANIZADOR")
                         .requestMatchers(HttpMethod.GET, "/eventos/{id}", "/eventos/{id}/foto",
                                 "/eventos/{id}/medios/{medio}", "/eventos/{id}/canal", "/eventos/comunidad")
-                        .hasAnyRole("JUGADOR", "ORGANIZADOR")
+                        .hasAnyRole("JUGADOR", "ORGANIZADOR", "EMPRESA")
                         .requestMatchers(HttpMethod.POST, "/eventos/{id}/comentarios", "/eventos/{id}/valoracion")
-                        .hasAnyRole("JUGADOR", "ORGANIZADOR")
+                        .hasAnyRole("JUGADOR", "ORGANIZADOR", "EMPRESA")
                         .anyRequest().denyAll())
                 .csrf(Customizer.withDefaults())
                 .formLogin(formulario -> formulario.loginPage("/eventos/acceso")
@@ -123,7 +126,7 @@ class ConfiguracionSeguridad {
     AuthenticationManager autenticacion(UserDetailsService usuarios, PasswordEncoder codificador) {
         var proveedor = new DaoAuthenticationProvider(usuarios);
         proveedor.setPasswordEncoder(codificador);
-        return new ProviderManager(proveedor);
+        return new ControlIntentos(new ProviderManager(proveedor),java.time.Clock.systemUTC());
     }
 
     @Bean
@@ -141,12 +144,12 @@ class ConfiguracionSeguridad {
     }
 
     @Bean
-    JwtDecoder verificador(SecretKey llave) {
+    JwtDecoder verificador(SecretKey llave, RepositorioCuentas cuentas) {
         var verificador = NimbusJwtDecoder.withSecretKey(llave).macAlgorithm(MacAlgorithm.HS256).build();
         JwtClaimValidator<java.util.List<String>> audiencia =
                 new JwtClaimValidator<>("aud", valores -> valores != null && valores.contains(AUDIENCIA));
         verificador.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
-                JwtValidators.createDefaultWithIssuer(EMISOR), audiencia));
+                JwtValidators.createDefaultWithIssuer(EMISOR), audiencia, new ValidacionToken(cuentas)));
         return verificador;
     }
 

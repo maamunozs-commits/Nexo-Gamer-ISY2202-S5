@@ -32,6 +32,8 @@ class Evento {
     private String organizador;
     private String requisitos;
     private String inscripcion;
+    private String servicios;
+    private String expositores;
     private String imagen;
     private String fotoDetalle;
     private LocalDate publicadoEn;
@@ -60,6 +62,8 @@ class Evento {
         organizador = datos.organizador().strip();
         requisitos = datos.requisitos().strip();
         inscripcion = datos.inscripcion().strip();
+        servicios = datos.servicios() == null || datos.servicios().isBlank() ? "Consultar con la organización" : datos.servicios().strip();
+        expositores = datos.expositores() == null || datos.expositores().isBlank() ? "Por confirmar" : datos.expositores().strip();
         imagen = "arena.jpg";
         fotoDetalle = "control-detalle.jpg";
         publicadoEn = LocalDate.now(java.time.ZoneId.of("America/Santiago"));
@@ -82,7 +86,7 @@ class Evento {
         URI canal = EnlacesEventos.canalSeguro(enlaceAcceso);
         return new CatalogoEventos.Detalle(resumen(), hora, zonaHoraria, descripcion, ubicacion,
                 canal == null ? null : canal.toASCIIString(),
-                organizador, requisitos, inscripcion, "/api/eventos/" + id + "/foto");
+                organizador, requisitos, inscripcion, "/api/eventos/" + id + "/foto", servicios, expositores);
     }
 
     String fotoDetalle() {

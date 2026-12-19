@@ -1,4 +1,4 @@
-name: nexo-gamer-s5
+name: nexo-gamer-s9
 services:
   base-datos:
     image: mysql:8.4
@@ -11,8 +11,9 @@ services:
       - datos:/var/lib/mysql
       - ./base-datos/01_eventos.sql:/docker-entrypoint-initdb.d/01_eventos.sql:ro
       - ./base-datos/02_comunidad.sql:/docker-entrypoint-initdb.d/02_comunidad.sql:ro
+      - ./base-datos/04_usuarios_empresa.sql:/docker-entrypoint-initdb.d/04_usuarios_empresa.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h 127.0.0.1 -u \"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -Nse 'SELECT COUNT(*) FROM medios_evento'"]
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h 127.0.0.1 -u \"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -Nse 'SELECT COUNT(*) FROM cuentas WHERE nombre IS NOT NULL'"]
       interval: 5s
       timeout: 5s
       retries: 25

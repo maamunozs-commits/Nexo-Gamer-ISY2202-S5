@@ -38,4 +38,12 @@ class EnlacesEventosTest {
         assertThatThrownBy(() -> new EnlacesEventos("https://nexogamer.test").exigirCanal(""))
                 .isInstanceOf(ResponseStatusException.class).hasMessageContaining("404");
     }
+
+    @org.junit.jupiter.api.Test
+    void rechazaParametrosYFragmentosNoAutorizados() {
+        org.assertj.core.api.Assertions.assertThat(EnlacesEventos.canalSeguro("https://youtu.be/abcdefghijk?next=externo")).isNull();
+        org.assertj.core.api.Assertions.assertThat(EnlacesEventos.canalSeguro("https://www.twitch.tv/nexogamer#externo")).isNull();
+        org.assertj.core.api.Assertions.assertThat(EnlacesEventos.canalSeguro("https://www.youtube.com/live/abcdefghijk?next=externo")).isNull();
+        org.assertj.core.api.Assertions.assertThat(EnlacesEventos.canalSeguro("https://youtu.be/abcdefghijk")).isNotNull();
+    }
 }

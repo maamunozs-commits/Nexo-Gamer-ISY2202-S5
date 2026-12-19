@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es-CL" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{componentes :: cabecera('Mis marcas')}"></head>
+<body><header th:replace="~{componentes :: navegacion('cuenta')}"></header>
+<main class="ancho pagina" id="contenido">
+<h1>Mis marcas</h1><p class="bajada">Administra los avisos de tu empresa y dónde se muestran.</p>
+<p class="aviso-comunidad aviso-error" role="alert" th:if="${aviso}" th:text="${aviso}"></p>
+<form class="formulario-comunidad" method="post" th:action="@{/eventos/empresa}" th:object="${datos}">
+<div class="aviso-comunidad aviso-error" role="alert" th:if="${#fields.hasErrors('*')}">Revisa los datos ingresados.<ul><li th:each="error : ${#fields.detailedErrors()}" th:text="${error.message}">Error</li></ul></div><h2>Publicar aviso</h2><div class="campos-comunidad">
+<label>Marca <input th:field="*{marca}" maxlength="100" required></label>
+<label>Sección <select th:field="*{seccion}"><option value="INICIO">Inicio</option><option value="CATALOGO">Catálogo</option><option value="EVENTO">Evento seleccionado</option></select></label>
+<label>Evento asociado <select th:field="*{eventoId}"><option value="">Sin evento</option><option th:each="evento:${eventos}" th:value="${evento.id}" th:text="${evento.nombre}"></option></select></label>
+<label class="campo-ancho">Mensaje <textarea th:field="*{mensaje}" maxlength="255" required rows="3"></textarea></label>
+</div><button class="boton boton-principal" type="submit">Publicar aviso</button></form>
+<section class="bloque"><h2>Avisos publicados</h2>
+<p th:if="${avisos.isEmpty()}">Aún no hay avisos.</p>
+<article class="formulario-comunidad" th:each="aviso:${avisos}">
+<form method="post" th:action="@{/eventos/empresa/{id}/editar(id=${aviso.id})}">
+<div class="campos-comunidad">
+<label>Marca <input name="marca" th:value="${aviso.marca}" maxlength="100" required></label>
+<label>Sección <select name="seccion"><option value="INICIO" th:selected="${aviso.seccion=='INICIO'}">Inicio</option><option value="CATALOGO" th:selected="${aviso.seccion=='CATALOGO'}">Catálogo</option><option value="EVENTO" th:selected="${aviso.seccion=='EVENTO'}">Evento</option></select></label>
+<label>Evento <select name="eventoId"><option value="">Sin evento</option><option th:each="evento:${eventos}" th:value="${evento.id}" th:text="${evento.nombre}" th:selected="${evento.id == aviso.eventoId}"></option></select></label>
+<label>Mensaje <textarea name="mensaje" maxlength="255" required th:text="${aviso.mensaje}"></textarea></label>
+</div><button type="submit" class="boton">Guardar cambios</button></form>
+<form th:action="@{/eventos/empresa/{id}/eliminar(id=${aviso.id})}" method="post"><button class="boton boton-secundario" type="submit">Eliminar</button></form>
+</article></section>
+
+</main><footer th:replace="~{componentes :: pie}"></footer></body></html>

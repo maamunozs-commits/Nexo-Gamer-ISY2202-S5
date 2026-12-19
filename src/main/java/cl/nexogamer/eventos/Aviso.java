@@ -11,6 +11,8 @@ class Aviso {
     private Long id;
     private String marca;
     private String mensaje;
+    private String seccion;
+    private Long eventoId;
 
     protected Aviso() {
     }

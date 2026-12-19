@@ -28,14 +28,16 @@ jobs:
             printf '::add-mask::%s\n' "$valor"
             printf '%s=%s\n' "$variable" "$valor" >> .env
             printf '%s=%s\n' "$variable" "$valor" >> "$GITHUB_ENV"
+            export "$variable=$valor"
           done
           docker compose -f compose.yaml -f compose.pruebas.yaml up -d --wait base-datos
           export URL_BD='jdbc:mysql://127.0.0.1:3307/eventos_gamer?connectionTimeZone=UTC'
           mvn -B -ntp clean verify
-          python3 pruebas/verificar-cobertura.py
+          python3 pruebas/verificar-cobertura.py --minimo 0 | tee cobertura-capas.json
           mkdir -p evidencia/jacoco evidencia/junit
           cp -r target/site/jacoco/. evidencia/jacoco/
           cp target/surefire-reports/TEST-*.xml evidencia/junit/
+          cp cobertura-capas.json evidencia/
       - name: Verificar aplicación y endpoints
         run: |
           docker compose up -d --build

@@ -42,6 +42,7 @@ class ControladorPaginas {
         if (!validacion.hasErrors()) {
             modelo.addAttribute("resultados", catalogo.buscar(filtros));
         }
+        modelo.addAttribute("avisos", catalogo.avisosCatalogo());
         return "busqueda";
     }
 
@@ -53,6 +54,7 @@ class ControladorPaginas {
     @GetMapping("/eventos/{id}")
     String detalle(@PathVariable long id, Principal cuenta, Model modelo) {
         modelo.addAttribute("detalle", catalogo.detalle(id));
+        modelo.addAttribute("avisos", catalogo.avisosEvento(id));
         modelo.addAttribute("participacion", comunidad.participacion(id, cuenta.getName()));
         boolean autor = comunidad.esAutor(id, cuenta.getName());
         modelo.addAttribute("autorEvento", autor);

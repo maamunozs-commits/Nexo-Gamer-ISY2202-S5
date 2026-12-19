@@ -17,6 +17,8 @@
             <p th:text="${detalle.descripcion}">Descripción</p>
             <h2>Requisitos de participación</h2>
             <p th:text="${detalle.requisitos}">Requisitos</p>
+            <h2>Servicios disponibles</h2><p th:text="${detalle.servicios}">Servicios</p>
+            <h2>Principales expositores</h2><p th:text="${detalle.expositores}">Expositores</p>
             <h2>Inscripción</h2>
             <p th:text="${detalle.inscripcion}">Inscripción</p>
         </section>
@@ -46,6 +48,9 @@
     </section>
     <div th:replace="~{participacion :: herramientas}"></div>
     <div th:replace="~{participacion :: interaccion}"></div>
+<section class="avisos" aria-label="Publicidad" th:if="${avisos != null}">
+        <aside class="aviso" th:each="aviso : ${avisos}"><p class="rotulo">Aviso comercial</p><h2 th:text="${aviso.marca}">Marca</h2><p th:text="${aviso.mensaje}">Mensaje</p></aside>
+    </section>
 </main>
 <footer th:replace="~{componentes :: pie}"></footer>
 </body>

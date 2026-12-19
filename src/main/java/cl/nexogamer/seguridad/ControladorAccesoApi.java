@@ -44,11 +44,24 @@ class ControladorAccesoApi {
                     UsernamePasswordAuthenticationToken.unauthenticated(credenciales.correo(), credenciales.clave()));
             var roles = cuenta.getAuthorities().stream().map(GrantedAuthority::getAuthority)
                     .map(rol -> rol.substring("ROLE_".length())).toList();
+            return emitir(cuenta.getName(),roles,Instant.now());
+        } catch (AuthenticationException excepcion) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas");
+        }
+    }
+
+    @PostMapping("/api/renovar")
+    Token renovar(@org.springframework.security.core.annotation.AuthenticationPrincipal org.springframework.security.oauth2.jwt.Jwt actual) {
+        return emitir(actual.getSubject(),actual.getClaimAsStringList("roles"),actual.getClaimAsInstant("auth_time"));
+    }
+
+    private Token emitir(String sujeto,List<String> roles,Instant autenticado) {
             var ahora = Instant.now();
             var datos = JwtClaimsSet.builder()
                     .issuer(ConfiguracionSeguridad.EMISOR)
                     .audience(List.of(ConfiguracionSeguridad.AUDIENCIA))
-                    .subject(cuenta.getName())
+                    .subject(sujeto)
+                    .claim("auth_time", autenticado)
                     .issuedAt(ahora)
                     .notBefore(ahora)
                     .expiresAt(ahora.plusSeconds(DURACION_SEGUNDOS))
@@ -57,9 +70,6 @@ class ControladorAccesoApi {
             var firma = JwsHeader.with(MacAlgorithm.HS256).build();
             var token = firmador.encode(JwtEncoderParameters.from(firma, datos));
             return new Token(token.getTokenValue(), "Bearer", DURACION_SEGUNDOS, roles);
-        } catch (AuthenticationException excepcion) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas");
-        }
     }
 
     record Credenciales(@NotBlank @Email @Size(max = 160) String correo,
