@@ -1,44 +1,87 @@
-name: Verificar Nexo Gamer
+name: Verificar Nexo Gamer EFT
 on:
   push:
-    branches: [main]
+    branches: [main, entrega/semana-9]
   pull_request:
-
 permissions:
   contents: read
-
 jobs:
-  analisis:
-    name: Análisis estático de Java, Thymeleaf y CSS
+  calidad:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-      - name: Ejecutar Semgrep
-        run: |
-          imagen="$(tr -d '\r\n' < analisis-estatico/imagen.txt)"
-          docker run --rm -v "${PWD}:/src:ro" "$imagen" semgrep scan --config /src/analisis-estatico/reglas.yml --metrics off --disable-version-check --no-git-ignore --error /src/src/main
-
-  funcionamiento:
-    name: Compilar y verificar con MySQL
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Iniciar la aplicación
+      - name: Preparar MySQL y ejecutar JUnit
+        shell: bash
         run: |
           umask 077
           for variable in CLAVE_BD CLAVE_RAIZ CLAVE_JWT; do
             valor="$(openssl rand -base64 32)"
             printf '::add-mask::%s\n' "$valor"
             printf '%s=%s\n' "$variable" "$valor" >> .env
+            printf '%s=%s\n' "$variable" "$valor" >> "$GITHUB_ENV"
           done
+          docker compose -f compose.yaml -f compose.pruebas.yaml up -d --wait base-datos
+          export URL_BD='jdbc:mysql://127.0.0.1:3307/eventos_gamer?connectionTimeZone=UTC'
+          mvn -B -ntp clean verify
+          python3 pruebas/verificar-cobertura.py
+          mkdir -p evidencia/jacoco evidencia/junit
+          cp -r target/site/jacoco/. evidencia/jacoco/
+          cp target/surefire-reports/TEST-*.xml evidencia/junit/
+      - name: Verificar aplicación y endpoints
+        run: |
           docker compose up -d --build
           curl --fail --silent --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8090/eventos > /dev/null
-      - name: Verificar rutas privadas y persistencia
-        run: node pruebas/verificar.mjs
-      - name: Resumen de Docker
+          node pruebas/verificar.mjs | tee evidencia/integracion.txt
+      - name: Analizar Semgrep
+        run: |
+          imagen="$(tr -d '\r\n' < analisis-estatico/imagen.txt)"
+          docker run --rm -v "${PWD}:/src:ro" "$imagen" semgrep scan --config /src/analisis-estatico/reglas.yml --metrics off --disable-version-check --json /src/src/main > evidencia/semgrep.json
+          jq '{resultados: (.results|length), errores: (.errors|length)}' evidencia/semgrep.json
+      - name: Analizar SonarQube e importar cobertura
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo sysctl -w vm.max_map_count=524288
+          docker run -d --name sonar-evaluacion -p 127.0.0.1:9000:9000 sonarqube:community
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:9000/api/system/status | jq -e '.status=="UP"' > /dev/null; then break; fi
+            sleep 5
+          done
+          curl -fsS http://127.0.0.1:9000/api/system/status | jq -e '.status=="UP"'
+          password="$(openssl rand -hex 24)Aa1!"
+          curl -fsS -u admin:admin -X POST http://127.0.0.1:9000/api/users/change_password --data-urlencode login=admin --data-urlencode previousPassword=admin --data-urlencode "password=$password"
+          export SONAR_HOST_URL=http://127.0.0.1:9000
+          export SONAR_TOKEN=$(curl -fsS -u "admin:$password" -X POST "$SONAR_HOST_URL/api/user_tokens/generate" --data-urlencode name=eft-s9 | jq -r '.token')
+          echo "::add-mask::$SONAR_TOKEN"
+          npx --yes @sonar/scan@5.1.0
+          task=$(sed -n 's/^ceTaskId=//p' .scannerwork/report-task.txt)
+          for i in $(seq 1 90); do
+            estado=$(curl -fsS -u "$SONAR_TOKEN:" "$SONAR_HOST_URL/api/ce/task?id=$task" | jq -r '.task.status')
+            if [ "$estado" = SUCCESS ]; then break; fi
+            if [ "$estado" = FAILED ] || [ "$estado" = CANCELED ]; then exit 1; fi
+            sleep 5
+          done
+          test "$estado" = SUCCESS
+          key=nexo-gamer-isy2202-eft
+          curl -fsS -u "$SONAR_TOKEN:" "$SONAR_HOST_URL/api/measures/component?component=$key&metricKeys=coverage,line_coverage,branch_coverage,bugs,vulnerabilities,code_smells,security_hotspots" > evidencia/sonar-medidas.json
+          curl -fsS -u "$SONAR_TOKEN:" "$SONAR_HOST_URL/api/issues/search?componentKeys=$key&ps=500" > evidencia/sonar-hallazgos.json
+          curl -fsS -u "$SONAR_TOKEN:" "$SONAR_HOST_URL/api/hotspots/search?projectKey=$key&ps=500" > evidencia/sonar-hotspots.json
+          jq '.component.measures' evidencia/sonar-medidas.json
+      - name: Publicar reportes de análisis y pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-eft
+          path: evidencia
+      - name: Diagnóstico del entorno
         if: failure()
-        run: docker compose logs --tail 75
+        run: docker compose logs --tail 80

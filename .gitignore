@@ -7,3 +7,6 @@ target/
 resultado-semgrep.json
 *.log
 .accesos-evaluacion.*
+
+.scannerwork/
+evidencia/
