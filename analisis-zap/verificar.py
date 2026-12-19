@@ -93,7 +93,11 @@ def ejecutar_pruebas(base, proxy=None, reforzado=False):
     comprobar("Hoja de estilos", publico, "/css/estilos.css", 200)
     comprobar("Fotografía pública", publico, "/img/arena.jpg", 200)
     comprobar("Búsqueda pública", publico, "/eventos/buscar", 200)
-    consulta = urlencode(FILTROS)
+    _, semillas = comprobar("Fecha de evento de prueba vigente", publico,
+                            "/api/eventos?" + urlencode({"nombre": "Arena Valorant Santiago"}), 200)
+    filtros = dict(FILTROS)
+    filtros["fecha"] = next(e["fecha"] for e in json.loads(semillas)["eventos"] if e["id"] == 1)
+    consulta = urlencode(filtros)
     _, busqueda = comprobar("Búsqueda web con siete filtros", publico, "/eventos/buscar?" + consulta, 200)
     assert b"Arena Valorant Santiago" in busqueda and b"Circuito Rocket League" not in busqueda
 
