@@ -54,6 +54,16 @@ final class DatosComunidad {
     }
 
     record Archivo(String tipo, byte[] datos) {
+        @Override public boolean equals(Object otro) {
+            return otro instanceof Archivo archivo && java.util.Objects.equals(tipo,archivo.tipo)
+                    && java.util.Arrays.equals(datos,archivo.datos);
+        }
+        @Override public int hashCode() {
+            return 31 * java.util.Objects.hashCode(tipo) + java.util.Arrays.hashCode(datos);
+        }
+        @Override public String toString() {
+            return "Archivo[tipo=" + tipo + ", bytes=" + datos.length + "]";
+        }
     }
 
     record Comentario(String autor, String contenido, LocalDateTime fecha) {

@@ -23,4 +23,15 @@ class DatosComunidadTest {
         assertThat(new DatosComunidad.Medio(1, "video/mp4", "Resumen").video()).isTrue();
         assertThat(new DatosComunidad.Medio(2, "image/jpeg", "Foto").video()).isFalse();
     }
+
+    @org.junit.jupiter.api.Test
+    void comparaContenidoDeArchivosSinExponerBytes() {
+        var a=new DatosComunidad.Archivo("image/jpeg",new byte[]{1,2});
+        var b=new DatosComunidad.Archivo("image/jpeg",new byte[]{1,2});
+        org.assertj.core.api.Assertions.assertThat(a).isEqualTo(b).hasSameHashCodeAs(b);
+        org.assertj.core.api.Assertions.assertThat(a).isNotEqualTo(new DatosComunidad.Archivo("image/png",new byte[]{1,2}));
+        org.assertj.core.api.Assertions.assertThat(a).isNotEqualTo(new DatosComunidad.Archivo("image/jpeg",new byte[]{3}));
+        org.assertj.core.api.Assertions.assertThat(a).isNotEqualTo("archivo");
+        org.assertj.core.api.Assertions.assertThat(a.toString()).contains("bytes=2");
+    }
 }

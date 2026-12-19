@@ -38,7 +38,7 @@ class ValidacionMultimediaTest {
         when(ilegible.getBytes()).thenThrow(new IOException("lectura no disponible"));
         error(400, ilegible);
         error(413, archivo("image/jpeg", new byte[4 * 1024 * 1024 + 1]));
-        error(413, archivo("video/mp4", new byte[10 * 1024 * 1024 + 1]));
+        error(413, archivo("video/mp4", new byte[7 * 1024 * 1024 + 1]));
     }
 
     @Test

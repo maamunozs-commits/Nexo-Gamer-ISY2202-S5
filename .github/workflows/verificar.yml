@@ -79,7 +79,7 @@ jobs:
           key=nexo-gamer-isy2202-eft
           curl -fsS -u "$SONAR_TOKEN:" "$SONAR_HOST_URL/api/measures/component?component=$key&metricKeys=coverage,line_coverage,branch_coverage,bugs,vulnerabilities,code_smells,security_hotspots" > evidencia/sonar-medidas.json
           curl -fsS -u "$SONAR_TOKEN:" "$SONAR_HOST_URL/api/issues/search?componentKeys=$key&ps=500" > evidencia/sonar-hallazgos.json
-          curl -fsS -u "$SONAR_TOKEN:" "$SONAR_HOST_URL/api/hotspots/search?projectKey=$key&ps=500" > evidencia/sonar-hotspots.json
+          if [ "$(jq -r '.component.measures[] | select(.metric=="security_hotspots") | .value' evidencia/sonar-medidas.json)" = 0 ]; then printf '{"total":0,"hotspots":[]}\n' > evidencia/sonar-hotspots.json; else curl -fsS -u "$SONAR_TOKEN:" "$SONAR_HOST_URL/api/hotspots/search?projectKey=$key&ps=100" > evidencia/sonar-hotspots.json; fi
           jq '.component.measures' evidencia/sonar-medidas.json
       - name: Publicar reportes de análisis y pruebas
         if: always()

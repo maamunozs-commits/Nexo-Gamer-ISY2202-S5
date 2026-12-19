@@ -16,7 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 class ValidacionMultimedia {
     private static final int MAXIMO_IMAGEN = 4 * 1024 * 1024;
-    private static final int MAXIMO_VIDEO = 10 * 1024 * 1024;
+    private static final int MAXIMO_VIDEO = 7 * 1024 * 1024;
     private static final Set<String> MARCAS_VIDEO = Set.of("isom", "iso2", "mp41", "mp42", "avc1", "M4V ");
 
     Archivo validar(MultipartFile archivo) {

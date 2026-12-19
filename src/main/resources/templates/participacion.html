@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="es-CL" xmlns:th="http://www.thymeleaf.org">
+<head><title>Participación | Nexo Gamer</title></head>
 <body>
 <th:block th:fragment="galeria">
     <figure th:each="medio : ${participacion.medios}">
@@ -20,7 +21,7 @@
             <h3>Agregar a la galería</h3>
             <label>Título del archivo<input name="titulo" maxlength="100" required></label>
             <label>Foto o video<input type="file" name="archivo" accept="image/jpeg,image/png,video/mp4" required></label>
-            <p class="ayuda-comunidad">JPEG o PNG hasta 4 MB. MP4 hasta 10 MB.</p>
+            <p class="ayuda-comunidad">JPEG o PNG hasta 4 MB. MP4 hasta 7 MB.</p>
             <button class="boton boton-pequeno" type="submit">Agregar archivo</button>
         </form>
         <div class="difusion-comunidad">
