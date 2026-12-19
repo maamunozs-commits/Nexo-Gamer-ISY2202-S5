@@ -46,7 +46,7 @@ class ControlesSemana9Test {
         assertThatThrownBy(() -> control.authenticate(UsernamePasswordAuthenticationToken.unauthenticated("a".repeat(161),"clave")))
             .isInstanceOf(BadCredentialsException.class);
         reloj.tiempo=instante.plus(Duration.ofMinutes(11));
-        when(delegado.authenticate(autenticacion)).thenReturn(autenticacion);
+        doReturn(autenticacion).when(delegado).authenticate(autenticacion);
         assertThat(control.authenticate(autenticacion)).isEqualTo(autenticacion);
     }
 

@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -48,6 +50,7 @@ jobs:
           imagen="$(tr -d '\r\n' < analisis-estatico/imagen.txt)"
           docker run --rm -v "${PWD}:/src:ro" "$imagen" semgrep scan --config /src/analisis-estatico/reglas.yml --metrics off --disable-version-check --json /src/src/main > evidencia/semgrep.json
           jq '{resultados: (.results|length), errores: (.errors|length)}' evidencia/semgrep.json
+          python3 analisis-estatico/verificar-controles.py > evidencia/controles-antes-despues.json
       - name: Analizar SonarQube e importar cobertura
         shell: bash
         run: |
@@ -87,3 +90,33 @@ jobs:
       - name: Diagnóstico del entorno
         if: failure()
         run: docker compose logs --tail 80
+
+  zap:
+    name: Verificar OWASP ZAP en entorno aislado
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+      - name: Iniciar Nexo Gamer de evaluación
+        run: |
+          umask 077
+          for variable in CLAVE_BD CLAVE_RAIZ CLAVE_JWT; do
+            valor="$(openssl rand -base64 32)"
+            printf '::add-mask::%s\n' "$valor"
+            printf '%s=%s\n' "$variable" "$valor" >> .env
+          done
+          docker compose up -d --build
+          curl --fail --silent --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8090/eventos > /dev/null
+      - name: Ejecutar escaneo ZAP de la experiencia anterior
+        run: |
+          mkdir -p evidencia/zap
+          chmod 777 evidencia/zap
+          docker run --rm --network nexo-gamer-s9_default \
+            -v "${PWD}/analisis-zap:/zap/proyecto:ro" -v "${PWD}/evidencia/zap:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af \
+            python3 /zap/proyecto/evaluar.py despues /zap/wrk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: owasp-zap
+          path: evidencia/zap

@@ -46,7 +46,7 @@ class ServicioCuentas {
         base.sql("UPDATE cuentas SET nombre=:nombre,alias_publico=:alias,juegos=:juegos,avatar=:avatar,notificaciones=:notificaciones WHERE correo=:correo")
                 .param("nombre",datos.nombre().strip()).param("alias",datos.alias().strip())
                 .param("juegos",datos.juegos()==null?"":datos.juegos().strip()).param("avatar",datos.avatar())
-                .param("notificaciones",datos.notificaciones()).param("correo",correo).update();
+                .param("notificaciones",Boolean.TRUE.equals(datos.notificaciones())).param("correo",correo).update();
     }
 
     List<Publicidad> avisos(String correo) {

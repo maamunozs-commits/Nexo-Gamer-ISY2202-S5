@@ -15,7 +15,7 @@ final class DatosCuenta {
                   @NotBlank @Size(max=60) String alias,
                   @Size(max=255) String juegos,
                   @NotBlank @Pattern(regexp="marca\\.svg|arena\\.jpg|consola\\.jpg|estacion\\.jpg") String avatar,
-                  boolean notificaciones) {}
+                  Boolean notificaciones) {}
 
     record Aviso(@NotBlank @Size(max=100) String marca,
                  @NotBlank @Size(max=255) String mensaje,

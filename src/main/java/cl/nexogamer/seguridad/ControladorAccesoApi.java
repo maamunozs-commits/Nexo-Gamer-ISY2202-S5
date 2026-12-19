@@ -52,7 +52,7 @@ class ControladorAccesoApi {
 
     @PostMapping("/api/renovar")
     Token renovar(@org.springframework.security.core.annotation.AuthenticationPrincipal org.springframework.security.oauth2.jwt.Jwt actual) {
-        return emitir(actual.getSubject(),actual.getClaimAsStringList("roles"),actual.getClaimAsInstant("auth_time"));
+        return emitir(actual.getSubject(),actual.getClaimAsStringList("roles"),ValidacionToken.fechaAutenticacion(actual));
     }
 
     private Token emitir(String sujeto,List<String> roles,Instant autenticado) {
@@ -61,7 +61,7 @@ class ControladorAccesoApi {
                     .issuer(ConfiguracionSeguridad.EMISOR)
                     .audience(List.of(ConfiguracionSeguridad.AUDIENCIA))
                     .subject(sujeto)
-                    .claim("auth_time", autenticado)
+                    .claim("auth_time", autenticado.getEpochSecond())
                     .issuedAt(ahora)
                     .notBefore(ahora)
                     .expiresAt(ahora.plusSeconds(DURACION_SEGUNDOS))

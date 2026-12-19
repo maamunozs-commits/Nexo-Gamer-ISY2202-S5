@@ -21,6 +21,7 @@ class CuentasSemana9Test {
     @Autowired RepositorioCuentas repositorio;
     @Autowired PasswordEncoder codificador;
     @Autowired JdbcClient base;
+    @Autowired jakarta.persistence.EntityManager entidades;
 
     private static final String CORREO="empresa-s9@nexogamer.test";
     private static final String CLAVE="EmpresaSegura2026!";
@@ -82,6 +83,7 @@ class CuentasSemana9Test {
                 .param("marca","Juego").param("mensaje","Editado").param("seccion","CATALOGO"))
             .andExpect(redirectedUrl("/eventos/empresa"));
         assertThat(cuentas.avisos(CORREO).getFirst().mensaje()).isEqualTo("Editado");
+        entidades.clear();
         web.perform(get("/eventos/buscar")).andExpect(content().string(org.hamcrest.Matchers.containsString("Editado")));
         assertThatThrownBy(() -> cuentas.editarAviso("otro@test.cl",id,new Aviso("X","X","INICIO",null)))
             .isInstanceOf(ResponseStatusException.class);

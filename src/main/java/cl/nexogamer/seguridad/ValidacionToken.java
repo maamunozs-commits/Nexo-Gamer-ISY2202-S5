@@ -17,7 +17,7 @@ final class ValidacionToken implements OAuth2TokenValidator<Jwt> {
     public OAuth2TokenValidatorResult validate(Jwt token) {
         var inicio=token.getIssuedAt();
         var fin=token.getExpiresAt();
-        var autenticado=token.getClaimAsInstant("auth_time");
+        var autenticado=fechaAutenticacion(token);
         if (inicio==null || fin==null || autenticado==null || token.getNotBefore()==null
                 || !fin.isAfter(inicio) || Duration.between(inicio,fin).getSeconds()>900
                 || autenticado.isAfter(inicio) || !Instant.now().isBefore(autenticado.plusSeconds(MAXIMO_RENOVACION))) {
@@ -27,6 +27,16 @@ final class ValidacionToken implements OAuth2TokenValidator<Jwt> {
         return sujeto != null && cuentas.findById(sujeto)
                 .map(cuenta -> List.of(cuenta.rol()).equals(token.getClaimAsStringList("roles")))
                 .orElse(false) ? OAuth2TokenValidatorResult.success() : fallo();
+    }
+
+    static Instant fechaAutenticacion(Jwt token) {
+        Object dato=token.getClaim("auth_time");
+        if (dato instanceof Instant fecha) return fecha;
+        if (dato instanceof Number numero) {
+            try { return Instant.ofEpochSecond(numero.longValue()); }
+            catch (java.time.DateTimeException e) { return null; }
+        }
+        return null;
     }
 
     private OAuth2TokenValidatorResult fallo() {
